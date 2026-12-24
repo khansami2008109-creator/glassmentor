@@ -1,38 +1,33 @@
 # GlassMentor ♞
 
-GlassMentor is an installable, mobile-first chess learning app. It keeps the interface lightweight and stores saved games and progress in the browser on your device.
+A mobile-first chess review and training app with a glass-inspired interface.
 
-## Included in this release
+## Features in this release
 
-- Responsive liquid-glass inspired interface.
-- Interactive chessboard with legal move validation through chess.js.
-- PGN import from Chess.com, Lichess, and other chess tools.
-- Move-by-move review, board flip, and keyboard navigation.
-- Spoken move narration through device speech synthesis.
+- Interactive chessboard with legal move validation (chess.js).
+- PGN import, move-by-move navigation, board flip, and keyboard controls.
+- **Stockfish 19 Lite single-threaded WebAssembly analysis** in a dedicated Web Worker.
+- MultiPV top-three candidate lines with SAN notation and engine evaluations.
+- Review-all-moves mode that compares each played move with the engine's top-three candidates. Labels are candidate-rank guidance, not centipawn-loss or official Chess.com classifications.
+- Spoken move narration using device speech synthesis.
 - Basic opening-family recognition.
-- Save and reopen games locally; export PGN.
-- Practice prompts and hints based on the current game.
-- Local progress counters.
+- Local saved games, PGN export, practice prompts, and progress counters.
 - Installable PWA shell with service-worker caching.
 
-## Current limitations (clearly stated)
+## Run
 
-This release does **not** yet include Stockfish-grade analysis, verified top-three engine lines, automatic Chess.com/Lichess username sync, cloud backup, or a compiled Android APK. It intentionally does not invent engine scores. Username sync requires account/API integration and authorization. Native Android packaging and Stockfish integration remain follow-up work.
+Serve this repository over HTTPS or localhost. Open the site in a modern browser and use Add to Home Screen / Install. The chess rules library is loaded from a CDN. Stockfish 19 Lite downloads on first analysis from jsDelivr (about 1.7 MB) and runs locally in a browser worker. Internet is required for these first downloads; the engine computation itself runs on the device.
 
-## Run and install
+## Honest limitations
 
-Serve the repository root over HTTPS or localhost and open it in a modern browser. The chess rules library is loaded from a CDN on first use, so internet access is required for the initial load. Use the browser's Add to Home Screen / Install option to add GlassMentor to your phone.
+- The current review labels compare played moves with the engine's top-three MultiPV candidates; they are not centipawn-loss-calibrated labels and do not claim to detect brilliant moves or blunders with tournament-grade certainty.
+- Full account sync with Chess.com/Lichess, cloud backup, a large opening database, advanced tactic motif explanations, and a compiled Android APK are not included yet.
+- The engine is the lite single-threaded Stockfish build, selected for mobile compatibility and small download size. It is not the 94 MB full engine.
 
 ## Privacy
 
-PGNs and saved-game data stay in local browser storage. This release does not connect to or upload games to any account.
+PGNs and saved-game data remain in local browser storage. Analysis runs in the browser. No Chess.com or Lichess account is connected by this release.
 
-## Roadmap
+## Licensing
 
-1. Integrate a properly licensed Stockfish WebAssembly build and validate MultiPV, per-move evaluation, mate scores, and move classification.
-2. Add full opening database recognition and richer tactical motif explanations.
-3. Add puzzles from a user's mistakes, retry mode, and themed lessons.
-4. Add opt-in Chess.com/Lichess username imports, rate-limit handling, and clear privacy controls.
-5. Add native Android packaging, offline engine assets, accessibility checks, and signed release builds.
-
-GlassMentor is independent and is not affiliated with Chess.com or Lichess.
+Stockfish is GPL-3.0. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). GlassMentor is independent and is not affiliated with Stockfish, Chess.com, or Lichess.
