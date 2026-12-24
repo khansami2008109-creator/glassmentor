@@ -16,6 +16,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
+      - name: Download official Stockfish 19 Lite engine assets
+        run: |
+          mkdir -p engine
+          curl --fail --location --retry 3 --output engine/stockfish-19-lite-single.js https://cdn.jsdelivr.net/npm/stockfish@19.0.2/bin/stockfish-19-lite-single.js
+          curl --fail --location --retry 3 --output engine/stockfish-19-lite-single.wasm https://cdn.jsdelivr.net/npm/stockfish@19.0.2/bin/stockfish-19-lite-single.wasm
+          test -s engine/stockfish-19-lite-single.js
+          test -s engine/stockfish-19-lite-single.wasm
       - uses: actions/upload-pages-artifact@v4
         with:
           path: .
