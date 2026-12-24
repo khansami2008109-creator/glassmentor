@@ -29,6 +29,12 @@ jobs:
             try { new Function(script); } catch (e) { throw new Error('Inline script ' + (i+1) + ' syntax error: ' + e.message); }
           }
           new Function(fs.readFileSync('stockfish-worker.js', 'utf8'));
+          const worker = fs.readFileSync('stockfish-worker.js', 'utf8');
+          const sw = fs.readFileSync('sw.js', 'utf8');
+          if (!html.includes("new Worker('./stockfish-worker.js')")) throw new Error('App must start the local Stockfish bootstrap worker');
+          if (!worker.includes("'./engine/stockfish-19-lite-single.js'")) throw new Error('Worker bootstrap must import the pinned local engine');
+          for (const asset of ['./stockfish-worker.js','./engine/stockfish-19-lite-single.js','./engine/stockfish-19-lite-single.wasm']) if (!sw.includes(asset)) throw new Error('Service worker must precache ' + asset);
+          if (html.includes('cdn.jsdelivr.net/npm/stockfish')) throw new Error('Runtime must not fetch Stockfish from a third-party CDN');
           new Function(fs.readFileSync('sw.js', 'utf8'));
           JSON.parse(fs.readFileSync('manifest.webmanifest', 'utf8'));
           for (const file of ['index.html','manifest.webmanifest','sw.js','stockfish-worker.js','icon.svg','THIRD_PARTY_NOTICES.md']) if (!fs.existsSync(file)) throw new Error('Missing ' + file);
