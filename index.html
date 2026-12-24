@@ -83,7 +83,7 @@ function page(name){document.querySelectorAll('[id^="page-"]').forEach(x=>x.clas
 document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>page(b.dataset.page)));
 
 /* Playable Stockfish game mode */
-let playGame=new Chess(),playSelected=null,playLegal=[],playBusy=false,playFlipped=false,playHistory=[];
+let playGame=new Chess(),playSelected=null,playLegal=[],playBusy=false,playFlipped=false,playGeneration=0;
 function playStatus(text){$('playStatus').textContent=text}
 function playRender(){
  const host=$('playBoard');host.innerHTML='';const board=playGame.board(),files='abcdefgh';
@@ -129,11 +129,13 @@ function playEndCheck(){
 }
 async function playEngineTurn(){
  if(playGame.game_over()||playGame.turn()===$('playSide').value||playBusy)return;
+ const generation=playGeneration,activeGame=playGame;
  playBusy=true;playSelected=null;playLegal=[];playRender();playStatus('Stockfish is thinking…');$('playEngineState').textContent='Thinking';$('playStop').disabled=false;
  try{
   await bootEngine();
   const depth=Number($('playDepth').value)||8;
-  const result=await engineJob(playGame.fen(),depth);
+  const result=await engineJob(activeGame.fen(),depth);
+  if(generation!==playGeneration||activeGame!==playGame)return;
   if(!result.bestmove||result.bestmove==='(none)'){playBusy=false;playEndCheck();playRender();return}
   const u=result.bestmove;const m=playGame.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]||'q'});
   playBusy=false;$('playStop').disabled=true;$('playEngineState').textContent='Ready';
@@ -146,17 +148,17 @@ function playAfterHuman(){
  playStatus('Your move played. Stockfish is preparing…');playRender();playEngineTurn();
 }
 function playNewGame(){
- reviewToken++;playGame=new Chess();playSelected=null;playLegal=[];playBusy=false;playFlipped=$('playSide').value==='b';$('playEval').textContent='—';$('playEvalBar').style.width='50%';$('playEngineState').textContent='Engine idle';$('playCoach').textContent='Game ready. Make your first move.';playStatus('New game · You are '+($('playSide').value==='w'?'White':'Black')+'.');
+ playGeneration++;reviewToken++;playGame=new Chess();playSelected=null;playLegal=[];playBusy=false;playFlipped=$('playSide').value==='b';$('playEval').textContent='—';$('playEvalBar').style.width='50%';$('playEngineState').textContent='Engine idle';$('playCoach').textContent='Game ready. Make your first move.';playStatus('New game · You are '+($('playSide').value==='w'?'White':'Black')+'.');
  playRender();if($('playSide').value==='b')playEngineTurn();
 }
 $('playNew').onclick=playNewGame;
 $('playSide').onchange=playNewGame;
 $('playFlip').onclick=()=>{playFlipped=!playFlipped;playRender()};
 $('playUndo').onclick=()=>{if(playBusy)return;playGame.undo();if(playGame.turn()!==$('playSide').value)playGame.undo();playSelected=null;playLegal=[];playStatus('Last turn taken back.');playRender()};
-$('playResign').onclick=()=>{if(!playGame.game_over()){playStatus('You resigned. Stockfish wins.');$('playCoach').textContent='Game ended by resignation. Start a new game to play again.';playBusy=true;playRender()}};
+$('playResign').onclick=()=>{if(!playGame.game_over()){playGeneration++;playStatus('You resigned. Stockfish wins.');$('playCoach').textContent='Game ended by resignation. Start a new game to play again.';playBusy=true;playRender()}};
 $('playExport').onclick=()=>{const pgn=playGame.pgn();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([pgn],{type:'text/plain'}));a.download='glassmentor-stockfish-game.pgn';a.click();URL.revokeObjectURL(a.href)};
 $('playAnalyze').onclick=async()=>{try{$('playLines').textContent='Stockfish is analyzing this position…';$('playStop').disabled=false;await bootEngine();const result=await engineJob(playGame.fen(),Math.max(12,Number($('playDepth').value)||8));$('playStop').disabled=true;const box=$('playLines');box.innerHTML='';(result.lines||[]).forEach((l,i)=>{const d=document.createElement('div');d.className='engineLine';const n=document.createElement('span');n.className='tag';n.textContent='#'+(i+1);const t=document.createElement('div');const c=document.createElement('code');c.textContent=uciToSan(playGame.fen(),l.pv)||l.pv;const meta=document.createElement('div');meta.className='engineMeta';meta.textContent='Depth '+l.depth+' · '+(l.type==='mate'?'Mate in '+l.score:(l.score/100).toFixed(2)+' pawns');t.append(c,meta);d.append(n,t);box.append(d)});if(!box.children.length)box.textContent='No candidate lines returned.';const top=result.lines?.[0];if(top){$('playEval').textContent=top.type==='mate'?'Mate '+top.score:(top.score/100).toFixed(2);$('playEvalBar').style.width=Math.max(5,Math.min(95,50+top.score/30))+'%'}}catch(e){$('playStop').disabled=true;$('playLines').textContent='Analysis failed: '+e.message}};
-$('playStop').onclick=()=>{reviewToken++;if(engine&&engineBusy)engine.postMessage('stop');$('playStop').disabled=true;$('playEngineState').textContent='Stopped';playStatus('Engine search stopped.')};
+$('playStop').onclick=()=>{playGeneration++;reviewToken++;if(engine&&engineBusy)engine.postMessage('stop');$('playStop').disabled=true;$('playEngineState').textContent='Stopped';playStatus('Engine search stopped.')};
 
 function loadPgn(txt){if(!window.Chess){toast('Chess rules library did not load. Check internet once, then reload.');return}const g=new Chess();if(!g.load_pgn(txt,{sloppy:true})){toast('Could not read this PGN. Please check its format.');return}pgnText=txt;chess=g;moves=g.history({verbose:true});ply=0;render();$('importmsg').textContent='Game imported successfully.';$('status').textContent='Game loaded';$('total').textContent=moves.length;$('result').textContent=(txt.match(/\[Result "([^"]+)"/)||[])[1]||'*';$('opening').textContent=opening(moves);$('grade').textContent='Review ready';$('coachTitle').textContent='Game loaded';$('coachText').textContent='Step through the game. Look for checks, captures, threats and king safety before deciding whether a move was strong.';$('reviewCount').textContent=+(localStorage.gmReviews||0)+1;localStorage.gmReviews=+(localStorage.gmReviews||0)+1;toast('Game ready to review')}
 function opening(ms){const s=ms.slice(0,8).map(m=>m.san).join(' ');if(s.startsWith('e4 e5 Nf3 Nc6 Bc4'))return'Italian';if(s.startsWith('e4 e5 Nf3 Nc6 Bb5'))return'Ruy Lopez';if(s.startsWith('e4 e5 Nf3 Nc6 d4'))return'Scotch Game';if(s.startsWith('e4 e5 f4'))return'King’s Gambit';if(s.startsWith('e4 e5 Nc3'))return'Vienna Game';if(s.startsWith('e4 c5 Nf3 d6'))return'Sicilian Najdorf setup';if(s.startsWith('d4 d5 c4 e6'))return'Queen’s Gambit Declined';if(s.startsWith('d4 Nf6 c4 g6'))return'King’s Indian setup';if(s.startsWith('e4 e5 Nf3 Nc6 Bb5'))return'Ruy Lopez';if(s.startsWith('e4 c5'))return'Sicilian';if(s.startsWith('e4 e6'))return'French';if(s.startsWith('e4 c6'))return'Caro-Kann';if(s.startsWith('d4 d5 c4'))return"Queen's Gambit";if(s.startsWith('d4 Nf6'))return'Indian Defence';if(s.startsWith('c4'))return'English';if(s.startsWith('Nf3'))return'Reti';return'Unclassified'}
