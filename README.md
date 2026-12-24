@@ -1,34 +1,38 @@
-# GlassMentor
+# GlassMentor ♞
 
-GlassMentor is a chess-game review app with a liquid-glass interface. The supplied starting point is the original **Chess game review** HTML app; the Android wrapper and engine integration are being brought under version control here.
+GlassMentor is an installable, mobile-first chess learning app. It keeps the interface lightweight and stores saved games and progress in the browser on your device.
 
-## Project goals
+## Included in this release
 
-- Preserve the original game-review experience and visual design.
-- Import PGN games from Chess.com, Lichess, and other PGN sources.
-- Provide move-by-move explanations, evaluation, and candidate lines.
-- Add reliable on-device Stockfish analysis where supported.
-- Support spoken coaching using Android text-to-speech.
-- Work offline after installation, with a mobile-friendly interface.
+- Responsive liquid-glass inspired interface.
+- Interactive chessboard with legal move validation through chess.js.
+- PGN import from Chess.com, Lichess, and other chess tools.
+- Move-by-move review, board flip, and keyboard navigation.
+- Spoken move narration through device speech synthesis.
+- Basic opening-family recognition.
+- Save and reopen games locally; export PGN.
+- Practice prompts and hints based on the current game.
+- Local progress counters.
+- Installable PWA shell with service-worker caching.
 
-## Repository status
+## Current limitations (clearly stated)
 
-This repository is the project workspace, not a claim that an APK has already been built. The original HTML source and the implementation notes are separate conversation uploads; they must be integrated and tested before a release can be called complete. Native Stockfish binaries must be built or obtained for supported Android ABIs and distributed with their GPLv3 license and corresponding source.
+This release does **not** yet include Stockfish-grade analysis, verified top-three engine lines, automatic Chess.com/Lichess username sync, cloud backup, or a compiled Android APK. It intentionally does not invent engine scores. Username sync requires account/API integration and authorization. Native Android packaging and Stockfish integration remain follow-up work.
 
-## Build
+## Run and install
 
-The Android project will use Gradle and the GitHub Actions workflow in `.github/workflows/android.yml`. Open the repository in Android Studio or run:
+Serve the repository root over HTTPS or localhost and open it in a modern browser. The chess rules library is loaded from a CDN on first use, so internet access is required for the initial load. Use the browser's Add to Home Screen / Install option to add GlassMentor to your phone.
 
-```bash
-./gradlew assembleDebug
-```
+## Privacy
 
-The debug APK is produced at `app/build/outputs/apk/debug/app-debug.apk`.
+PGNs and saved-game data stay in local browser storage. This release does not connect to or upload games to any account.
 
-## Quality checklist
+## Roadmap
 
-Before release, verify PGN parsing, legal move navigation, evaluation orientation, engine timeout/cancellation, offline startup, Android navigation, voice interruption, accessibility, and a clean build plus physical-device smoke test.
+1. Integrate a properly licensed Stockfish WebAssembly build and validate MultiPV, per-move evaluation, mate scores, and move classification.
+2. Add full opening database recognition and richer tactical motif explanations.
+3. Add puzzles from a user's mistakes, retry mode, and themed lessons.
+4. Add opt-in Chess.com/Lichess username imports, rate-limit handling, and clear privacy controls.
+5. Add native Android packaging, offline engine assets, accessibility checks, and signed release builds.
 
-## License
-
-The application code in this repository is intended to be released under the MIT License. Stockfish is a separate GPLv3 component; its license and source-distribution obligations must be preserved if it is bundled.
+GlassMentor is independent and is not affiliated with Chess.com or Lichess.
