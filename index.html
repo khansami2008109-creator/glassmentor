@@ -19,8 +19,34 @@
 .coord{position:absolute;font:700 clamp(9px,1.5vw,12px)/1 system-ui,sans-serif;z-index:4;pointer-events:none;opacity:.85}.coord.rank{top:4px;left:5px}.coord.file{right:5px;bottom:4px}.light .coord{color:#68877c}.dark .coord{color:#f0e7d7}
 .boardtools{gap:10px;margin-top:14px}.boardtools button{min-width:44px;min-height:42px;border-radius:13px;background:#ffffff0c;font-size:17px}.boardtools button:active{transform:scale(.96)}
 @media(max-width:760px){.board-wrap{padding:7px;border-radius:17px}.sq .piece{font-size:clamp(29px,10.2vw,58px)}.sq.selected{box-shadow:inset 0 0 0 3px #f4ce54}.boardtools button{min-width:42px}.card:has(.board){padding:12px}}
+
+/* Play vs engine */
+.play-layout{display:grid;grid-template-columns:minmax(280px,1.05fr) minmax(260px,.95fr);gap:16px}
+.play-board-wrap{width:min(100%,680px);margin:0 auto;padding:9px;border-radius:20px;background:linear-gradient(145deg,#263747,#101820 65%,#314352);border:1px solid #ffffff24;box-shadow:0 22px 55px #0008}
+#playBoard{width:100%;aspect-ratio:1;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));overflow:hidden;border-radius:7px}
+.play-controls{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.play-controls label{display:grid;gap:5px;color:var(--muted);font-size:12px}
+.play-controls select{min-width:0}
+.play-moves{max-height:290px;overflow:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.play-moves button{padding:7px 9px;text-align:left;font-size:13px}
+.play-moves button.current{border-color:var(--mint);background:#73e0bc18}
+@media(max-width:760px){.play-layout{grid-template-columns:1fr}.play-board-wrap{padding:7px}}
 </style></head><body><main class="shell"><header class="top"><div class="brand"><div class="logo">♞</div><div><h1>GlassMentor</h1><p>Think better. Play better.</p></div></div><span class="pill" id="status">Ready to train</span></header>
-<nav class="tabs" id="tabs"><button class="tab active" data-page="review">♟ Review</button><button class="tab" data-page="practice">◎ Practice</button><button class="tab" data-page="games">▤ My games</button><button class="tab" data-page="progress">↗ Progress</button></nav>
+<nav class="tabs" id="tabs"><button class="tab" data-page="play">♟ Play</button><button class="tab active" data-page="review">♟ Review</button><button class="tab" data-page="practice">◎ Practice</button><button class="tab" data-page="games">▤ My games</button><button class="tab" data-page="progress">↗ Progress</button></nav>
+<section id="page-play" class="hidden"><div class="play-layout">
+<article class="card"><div class="row space"><h2>Play Stockfish</h2><span class="tag" id="playTurn">White to move</span></div>
+<div class="play-board-wrap"><div id="playBoard" aria-label="Play chess against Stockfish"></div></div>
+<div class="boardtools"><button id="playUndo">↶ Undo</button><button id="playFlip">Flip</button><button id="playNew" class="primary">New game</button></div>
+<div class="row space section"><span class="muted" id="playStatus">Choose your side and start a game.</span><span class="tag" id="playEngineState">Engine idle</span></div>
+<div class="section"><div class="bar"><i id="playEvalBar"></i></div><div class="row space muted"><small>Position evaluation</small><small id="playEval">—</small></div></div></article>
+<aside class="stack"><article class="card"><h2>Game settings</h2><div class="play-controls">
+<label>Your colour<select id="playSide"><option value="w">White</option><option value="b">Black</option></select></label>
+<label>Engine strength<select id="playDepth"><option value="5">Beginner · depth 5</option><option value="8" selected>Club · depth 8</option><option value="11">Strong · depth 11</option><option value="14">Advanced · depth 14</option><option value="18">Very strong · depth 18</option></select></label>
+</div><p class="muted section" style="font-size:12px">Stockfish runs on your device. Higher depth takes longer and uses more battery. No account or subscription needed.</p>
+<div class="row"><button id="playResign">Resign</button><button id="playExport">Export PGN</button></div></article>
+<article class="card"><div class="row space"><h2>Moves</h2><span class="tag" id="playCount">0 plies</span></div><div id="playMoves" class="play-moves muted">No moves yet.</div></article>
+<article class="card"><h2>Engine coach</h2><p id="playCoach" class="muted">Start a game to play against Stockfish. The engine thinks after your move.</p><div class="row"><button id="playAnalyze" class="primary">Analyze position</button><button id="playStop" disabled>Stop engine</button></div><div id="playLines" class="section muted">Top candidate moves will appear here after analysis.</div></article></aside>
+</div></section>
 <section id="page-review"><div class="grid"><article class="card"><div class="row space"><h2>Game board</h2><span class="tag" id="turn">White to move</span></div><div id="board" class="board" aria-label="Chess board"></div><div class="boardtools"><button id="first">|◀</button><button id="prev">‹</button><button id="next">›</button><button id="last">▶|</button><button id="flip">Flip</button></div><div class="row space section"><span class="muted" id="moveCount">Starting position</span><button id="voice">🔊 Explain</button></div><div class="section"><div class="bar"><i id="evalbar"></i></div><div class="row space muted"><small>Engine evaluation</small><small id="evaltext">—</small></div></div></article>
 <aside class="stack"><article class="card"><h2>Import a game</h2><textarea id="pgn" spellcheck="false" placeholder="Paste PGN from Chess.com or Lichess here…"></textarea><div class="row section"><button class="primary" id="load">Review game</button><button id="sample">Load sample</button><button id="clear">Clear</button></div><p class="muted" id="importmsg">PGN import runs in your browser. Your games stay on this device.</p></article>
 <article class="card"><div class="row space"><h2>Coach</h2><span class="tag" id="grade">Awaiting game</span></div><h3 id="coachTitle" style="margin:5px 0;font-size:19px">Your chess journey starts here</h3><p class="muted" id="coachText">Import a PGN to step through the moves, explore the position and review your decisions.</p><div class="enginePanel"><div class="row space"><b>Stockfish 19 · analysis</b><span class="tag" id="engineStatus">Not loaded</span></div><p class="muted" style="font-size:12px;margin:6px 0">Local single-threaded WebAssembly engine. First analysis downloads about 1.8 MB.</p><div class="engineButtons"><button class="primary" id="analyzeBtn">Analyze position</button><button id="stopEngine" disabled>Stop</button><button id="analyzeGame">Review all moves</button></div><div id="engineLines" class="section muted">Top engine lines will appear here.</div></div><div id="bestlines"></div></article>
@@ -29,7 +55,7 @@
 <section id="page-games" class="hidden"><article class="card"><h2>My saved games</h2><p class="muted">Games you save are stored locally in this browser.</p><div class="row"><input id="gameName" placeholder="Game name (optional)" style="max-width:300px"><button class="primary" id="saveGame">Save current game</button></div><div id="savedGames" class="section muted">No saved games yet.</div><div class="section"><h2>Import from Chess.com / Lichess</h2><p class="muted">Import recent public games by username. No password or account login is requested.</p><div class="row"><select id="accountSite" style="max-width:150px"><option value="chesscom">Chess.com</option><option value="lichess">Lichess</option></select><input id="accountUser" placeholder="Username" style="max-width:240px"><button class="primary" id="syncGames">Load public games</button></div><div id="accountGames" class="section muted">Choose a site and enter a username.</div><div class="section"><button id="downloadPgn">Export current PGN</button></div></div></article></section>
 <section id="page-progress" class="hidden"><article class="card"><h2>Your progress</h2><div class="statgrid"><div class="stat"><b id="savedCount">0</b><small>Saved games</small></div><div class="stat"><b id="reviewCount">0</b><small>Reviews</small></div><div class="stat"><b id="practiceCount">0</b><small>Practice sessions</small></div></div><div class="section"><h2>Learning plan</h2><div class="feature"><div class="ico">1</div><div><b>Review every game</b><div class="muted">Find one decision you would change.</div></div></div><div class="feature"><div class="ico">2</div><div><b>Repeat the position</b><div class="muted">Try again without looking at the answer.</div></div></div><div class="feature"><div class="ico">3</div><div><b>Track a theme</b><div class="muted">Notice recurring missed tactics or unsafe king moves.</div></div></div></div></article></section>
 <footer class="section muted"><small>GlassMentor is an independent chess learning project. Stockfish 19 Lite runs locally in a browser worker when you request analysis. Engine results require an internet connection for the first engine download.</small></footer></main>
-<nav class="bottom"><button data-page="review">♟<br>Review</button><button data-page="practice">◎<br>Practice</button><button data-page="games">▤<br>Games</button><button data-page="progress">↗<br>Progress</button></nav><div id="toast" class="toast hidden"></div>
+<nav class="bottom"><button data-page="play">♟<br>Play</button><button data-page="review">♟<br>Review</button><button data-page="practice">◎<br>Practice</button><button data-page="games">▤<br>Games</button><button data-page="progress">↗<br>Progress</button></nav><div id="toast" class="toast hidden"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js" crossorigin="anonymous"></script>
 <script>
 (()=>{'use strict';const $=id=>document.getElementById(id),piece={p:'♟',r:'♜',n:'♞',b:'♝',q:'♛',k:'♚',P:'♙',R:'♖',N:'♘',B:'♗',Q:'♕',K:'♔'};let chess=null,moves=[],ply=0,selected=null,legal=[],flipped=false,pgnText='',practiceIndex=0,engine=null,engineReady=false,engineBusy=false,engineQueue=[],engineWaiters=[],lastAnalysis=null,reviewToken=0;
@@ -55,6 +81,83 @@ function renderReviewResults(rows){const box=$('engineLines');box.innerHTML='';c
 function toast(s){$('toast').textContent=s;$('toast').classList.remove('hidden');setTimeout(()=>$('toast').classList.add('hidden'),2300)}
 function page(name){document.querySelectorAll('[id^="page-"]').forEach(x=>x.classList.toggle('hidden',x.id!=='page-'+name));document.querySelectorAll('[data-page]').forEach(x=>x.classList.toggle('active',x.dataset.page===name))}
 document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>page(b.dataset.page)));
+
+/* Playable Stockfish game mode */
+let playGame=new Chess(),playSelected=null,playLegal=[],playBusy=false,playFlipped=false,playHistory=[];
+function playStatus(text){$('playStatus').textContent=text}
+function playRender(){
+ const host=$('playBoard');host.innerHTML='';const board=playGame.board(),files='abcdefgh';
+ for(let rr=0;rr<8;rr++)for(let cc=0;cc<8;cc++){
+  const r=playFlipped?7-rr:rr,c=playFlipped?7-cc:cc,sq=files[c]+(8-r),p=board[r][c],b=document.createElement('button');
+  b.type='button';b.className='sq '+((r+c)%2?'dark':'light');b.dataset.sq=sq;
+  b.setAttribute('aria-label',(p?(p.color==='w'?'White ':'Black ')+({k:'king',q:'queen',r:'rook',b:'bishop',n:'knight',p:'pawn'}[p.type])+' on ':'Empty square ')+sq);
+  if(playSelected===sq)b.classList.add('selected');
+  const last=playGame.history({verbose:true}).slice(-1)[0];if(last&&(last.from===sq||last.to===sq))b.classList.add('last');
+  if(playLegal.some(m=>m.to===sq))b.classList.add(p?'capture':'legal');
+  if(p){const span=document.createElement('span');span.className='piece '+(p.color==='w'?'white':'black');span.textContent=piece[p.color==='w'?p.type.toUpperCase():p.type];b.append(span)}
+  if(cc===0){const rank=document.createElement('span');rank.className='coord rank';rank.textContent=8-r;b.append(rank)}
+  if(rr===7){const file=document.createElement('span');file.className='coord file';file.textContent=files[c];b.append(file)}
+  b.disabled=playBusy||playGame.game_over()||playGame.turn()!==$('playSide').value;
+  b.onclick=()=>playTap(sq);host.append(b);
+ }
+ $('playTurn').textContent=playGame.turn()==='w'?'White to move':'Black to move';
+ $('playCount').textContent=playGame.history().length+' plies';
+ const h=playGame.history();$('playMoves').innerHTML='';
+ if(!h.length)$('playMoves').textContent='No moves yet.';
+ h.forEach((san,i)=>{const b=document.createElement('button');b.className='move';b.textContent=(Math.floor(i/2)+1)+(i%2?'… ':' . ')+san;b.onclick=()=>{$('playCoach').textContent='Move '+(i+1)+': '+san+'. Use Review to inspect any position in detail.'};$('playMoves').append(b)});
+}
+function playTap(sq){
+ if(playBusy||playGame.game_over()||playGame.turn()!==$('playSide').value)return;
+ if(playSelected&&playLegal.some(m=>m.to===sq)){
+  const move=playGame.move({from:playSelected,to:sq,promotion:'q'});
+  if(move){playSelected=null;playLegal=[];playRender();playAfterHuman();return}
+ }
+ const p=playGame.get(sq);
+ if(p&&p.color===playGame.turn()){playSelected=sq;playLegal=playGame.moves({square:sq,verbose:true})}
+ else{playSelected=null;playLegal=[]}
+ playRender();
+}
+function playEndCheck(){
+ if(!playGame.game_over())return false;
+ if(playGame.in_checkmate())playStatus((playGame.turn()==='w'?'Black':'White')+' wins by checkmate.');
+ else if(playGame.in_stalemate())playStatus('Draw by stalemate.');
+ else if(playGame.in_threefold_repetition())playStatus('Draw by threefold repetition.');
+ else if(playGame.insufficient_material())playStatus('Draw by insufficient material.');
+ else playStatus('Game drawn.');
+ $('playCoach').textContent=$('playStatus').textContent+' Start a new game whenever you are ready.';
+ return true;
+}
+async function playEngineTurn(){
+ if(playGame.game_over()||playGame.turn()===$('playSide').value||playBusy)return;
+ playBusy=true;playSelected=null;playLegal=[];playRender();playStatus('Stockfish is thinking…');$('playEngineState').textContent='Thinking';$('playStop').disabled=false;
+ try{
+  await bootEngine();
+  const depth=Number($('playDepth').value)||8;
+  const result=await engineJob(playGame.fen(),depth);
+  if(!result.bestmove||result.bestmove==='(none)'){playBusy=false;playEndCheck();playRender();return}
+  const u=result.bestmove;const m=playGame.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]||'q'});
+  playBusy=false;$('playStop').disabled=true;$('playEngineState').textContent='Ready';
+  if(m){playRender();playStatus('Stockfish played '+m.san+'. Your move.');$('playCoach').textContent='Stockfish chose '+m.san+'. Look for checks, captures and threats before replying.'}
+  playEndCheck();playRender();
+ }catch(e){playBusy=false;$('playStop').disabled=true;$('playEngineState').textContent='Load failed';playStatus('Engine could not start: '+e.message);playRender()}
+}
+function playAfterHuman(){
+ playEndCheck();if(playGame.game_over()){playRender();return}
+ playStatus('Your move played. Stockfish is preparing…');playRender();playEngineTurn();
+}
+function playNewGame(){
+ reviewToken++;playGame=new Chess();playSelected=null;playLegal=[];playBusy=false;playFlipped=$('playSide').value==='b';$('playEval').textContent='—';$('playEvalBar').style.width='50%';$('playEngineState').textContent='Engine idle';$('playCoach').textContent='Game ready. Make your first move.';playStatus('New game · You are '+($('playSide').value==='w'?'White':'Black')+'.');
+ playRender();if($('playSide').value==='b')playEngineTurn();
+}
+$('playNew').onclick=playNewGame;
+$('playSide').onchange=playNewGame;
+$('playFlip').onclick=()=>{playFlipped=!playFlipped;playRender()};
+$('playUndo').onclick=()=>{if(playBusy)return;playGame.undo();if(playGame.turn()!==$('playSide').value)playGame.undo();playSelected=null;playLegal=[];playStatus('Last turn taken back.');playRender()};
+$('playResign').onclick=()=>{if(!playGame.game_over()){playStatus('You resigned. Stockfish wins.');$('playCoach').textContent='Game ended by resignation. Start a new game to play again.';playBusy=true;playRender()}};
+$('playExport').onclick=()=>{const pgn=playGame.pgn();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([pgn],{type:'text/plain'}));a.download='glassmentor-stockfish-game.pgn';a.click();URL.revokeObjectURL(a.href)};
+$('playAnalyze').onclick=async()=>{try{$('playLines').textContent='Stockfish is analyzing this position…';$('playStop').disabled=false;await bootEngine();const result=await engineJob(playGame.fen(),Math.max(12,Number($('playDepth').value)||8));$('playStop').disabled=true;const box=$('playLines');box.innerHTML='';(result.lines||[]).forEach((l,i)=>{const d=document.createElement('div');d.className='engineLine';const n=document.createElement('span');n.className='tag';n.textContent='#'+(i+1);const t=document.createElement('div');const c=document.createElement('code');c.textContent=uciToSan(playGame.fen(),l.pv)||l.pv;const meta=document.createElement('div');meta.className='engineMeta';meta.textContent='Depth '+l.depth+' · '+(l.type==='mate'?'Mate in '+l.score:(l.score/100).toFixed(2)+' pawns');t.append(c,meta);d.append(n,t);box.append(d)});if(!box.children.length)box.textContent='No candidate lines returned.';const top=result.lines?.[0];if(top){$('playEval').textContent=top.type==='mate'?'Mate '+top.score:(top.score/100).toFixed(2);$('playEvalBar').style.width=Math.max(5,Math.min(95,50+top.score/30))+'%'}}catch(e){$('playStop').disabled=true;$('playLines').textContent='Analysis failed: '+e.message}};
+$('playStop').onclick=()=>{reviewToken++;if(engine&&engineBusy)engine.postMessage('stop');$('playStop').disabled=true;$('playEngineState').textContent='Stopped';playStatus('Engine search stopped.')};
+
 function loadPgn(txt){if(!window.Chess){toast('Chess rules library did not load. Check internet once, then reload.');return}const g=new Chess();if(!g.load_pgn(txt,{sloppy:true})){toast('Could not read this PGN. Please check its format.');return}pgnText=txt;chess=g;moves=g.history({verbose:true});ply=0;render();$('importmsg').textContent='Game imported successfully.';$('status').textContent='Game loaded';$('total').textContent=moves.length;$('result').textContent=(txt.match(/\[Result "([^"]+)"/)||[])[1]||'*';$('opening').textContent=opening(moves);$('grade').textContent='Review ready';$('coachTitle').textContent='Game loaded';$('coachText').textContent='Step through the game. Look for checks, captures, threats and king safety before deciding whether a move was strong.';$('reviewCount').textContent=+(localStorage.gmReviews||0)+1;localStorage.gmReviews=+(localStorage.gmReviews||0)+1;toast('Game ready to review')}
 function opening(ms){const s=ms.slice(0,8).map(m=>m.san).join(' ');if(s.startsWith('e4 e5 Nf3 Nc6 Bc4'))return'Italian';if(s.startsWith('e4 e5 Nf3 Nc6 Bb5'))return'Ruy Lopez';if(s.startsWith('e4 e5 Nf3 Nc6 d4'))return'Scotch Game';if(s.startsWith('e4 e5 f4'))return'King’s Gambit';if(s.startsWith('e4 e5 Nc3'))return'Vienna Game';if(s.startsWith('e4 c5 Nf3 d6'))return'Sicilian Najdorf setup';if(s.startsWith('d4 d5 c4 e6'))return'Queen’s Gambit Declined';if(s.startsWith('d4 Nf6 c4 g6'))return'King’s Indian setup';if(s.startsWith('e4 e5 Nf3 Nc6 Bb5'))return'Ruy Lopez';if(s.startsWith('e4 c5'))return'Sicilian';if(s.startsWith('e4 e6'))return'French';if(s.startsWith('e4 c6'))return'Caro-Kann';if(s.startsWith('d4 d5 c4'))return"Queen's Gambit";if(s.startsWith('d4 Nf6'))return'Indian Defence';if(s.startsWith('c4'))return'English';if(s.startsWith('Nf3'))return'Reti';return'Unclassified'}
 function positionAt(n){const g=new Chess();for(let i=0;i<n;i++)g.move(moves[i]);return g}
@@ -72,7 +175,7 @@ function renderSaved(){const a=JSON.parse(localStorage.gmGames||'[]');$('savedCo
 async function syncPublicGames(){const site=$('accountSite').value,user=$('accountUser').value.trim();if(!user){toast('Enter a username');return}const box=$('accountGames');box.textContent='Loading public games…';$('syncGames').disabled=true;try{let games=[];if(site==='chesscom'){const base='https://api.chess.com/pub/player/'+encodeURIComponent(user.toLowerCase());const ar=await fetch(base+'/games/archives');if(!ar.ok)throw new Error('Chess.com user not found or public API unavailable');const archives=(await ar.json()).archives||[];if(!archives.length)throw new Error('No public games found');const latest=await fetch(archives[archives.length-1]);if(!latest.ok)throw new Error('Could not load latest archive');games=(await latest.json()).games||[]}else{const res=await fetch('https://lichess.org/api/games/user/'+encodeURIComponent(user)+'?max=20&moves=true&pgnInJson=true',{headers:{Accept:'application/x-ndjson'}});if(!res.ok)throw new Error('Lichess user not found or public API unavailable');const raw=await res.text();games=raw.trim().split(/\n+/).map(line=>{try{return JSON.parse(line)}catch{return null}}).filter(Boolean).map(g=>({pgn:g.pgn||'',url:'https://lichess.org/'+g.id,white:{username:g.players?.white?.user?.name||'White'},black:{username:g.players?.black?.user?.name||'Black'},end_time:g.createdAt/1000}))}box.innerHTML='';if(!games.length){box.textContent='No public games found.';return}games.slice(-20).reverse().forEach(g=>{const pgn=g.pgn||'';if(!pgn)return;const row=document.createElement('div');row.className='lineitem row space';const label=document.createElement('span');label.textContent=(g.white?.username||'White')+' vs '+(g.black?.username||'Black')+' · '+(g.end_time?new Date(g.end_time*1000).toLocaleDateString():'Recent');const btn=document.createElement('button');btn.textContent='Review';btn.onclick=()=>{const text=pgn;$('pgn').value=text;loadPgn(text);page('review')};row.append(label,btn);box.append(row)});if(!box.children.length)box.textContent='No PGNs were returned for these games.'}catch(e){box.textContent=e.message;toast('Could not load games')}finally{$('syncGames').disabled=false}}
 $('syncGames').onclick=syncPublicGames;
 $('downloadPgn').onclick=()=>{if(!pgnText){toast('Load a game first');return}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([pgnText],{type:'text/plain'}));a.download='glassmentor-game.pgn';a.click();URL.revokeObjectURL(a.href)};
-$('reviewCount').textContent=localStorage.gmReviews||0;$('practiceCount').textContent=localStorage.gmPractice||0;renderSaved();render();
+$('reviewCount').textContent=localStorage.gmReviews||0;$('practiceCount').textContent=localStorage.gmPractice||0;renderSaved();render();playNewGame();
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 window.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')nav(ply-1);if(e.key==='ArrowRight')nav(ply+1)});
 })();
