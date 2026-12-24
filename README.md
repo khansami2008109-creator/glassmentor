@@ -1,33 +1,40 @@
 # GlassMentor ♞
 
-A mobile-first chess review and training app with a glass-inspired interface.
+GlassMentor is a mobile-first chess review and training app with a liquid-glass inspired interface.
 
-## Features in this release
+## Features
 
-- Interactive chessboard with legal move validation (chess.js).
-- PGN import, move-by-move navigation, board flip, and keyboard controls.
-- **Stockfish 19 Lite single-threaded WebAssembly analysis** in a dedicated Web Worker.
-- MultiPV top-three candidate lines with SAN notation and engine evaluations.
-- Review-all-moves mode that compares each played move with the engine's top-three candidates. Labels are candidate-rank guidance, not centipawn-loss or official Chess.com classifications.
-- Spoken move narration using device speech synthesis.
-- Basic opening-family recognition.
-- Local saved games, PGN export, practice prompts, and progress counters.
+- Interactive legal chessboard powered by chess.js, with board flip and move navigation.
+- PGN import, local game saving, PGN export, and review history.
+- **Stockfish 19 Lite single-threaded WebAssembly engine** running in a browser worker.
+- MultiPV top-three candidate moves and engine position evaluation.
+- Full-game review that compares the best pre-move evaluation with the resulting position evaluation to estimate centipawn loss. Labels: Best, Excellent, Good, Inaccuracy, Mistake, Blunder. These are depth-limited engine estimates, not official Chess.com labels; brilliant-move detection is not implemented.
+- Public game import from Chess.com and Lichess by username. Only public games are fetched; no passwords or account login are requested.
+- Spoken move narration using browser speech synthesis.
+- Opening-family recognition, practice prompts, local progress counters, and saved games.
 - Installable PWA shell with service-worker caching.
 
-## Run
+## Run and install
 
-Serve this repository over HTTPS or localhost. Open the site in a modern browser and use Add to Home Screen / Install. The chess rules library is loaded from a CDN. Stockfish 19 Lite downloads on first analysis from jsDelivr (about 1.7 MB) and runs locally in a browser worker. Internet is required for these first downloads; the engine computation itself runs on the device.
+Serve the repository over HTTPS or localhost and open it in a modern browser. Use Add to Home Screen / Install to add it to a phone. The chess rules library is loaded from a CDN. Stockfish 19 Lite downloads on first analysis from jsDelivr and runs locally in a worker. Internet is needed for first-time downloads and public game imports.
 
-## Honest limitations
+## Analysis notes
 
-- The current review labels compare played moves with the engine's top-three MultiPV candidates; they are not centipawn-loss-calibrated labels and do not claim to detect brilliant moves or blunders with tournament-grade certainty.
-- Full account sync with Chess.com/Lichess, cloud backup, a large opening database, advanced tactic motif explanations, and a compiled Android APK are not included yet.
-- The engine is the lite single-threaded Stockfish build, selected for mobile compatibility and small download size. It is not the 94 MB full engine.
+The game-review mode evaluates the position before each move and the position after that move, then estimates centipawn loss from the mover's perspective. It currently uses depth 10 for game review and depth 14 for a single-position analysis. These settings are intentionally modest for mobile devices. Deeper analysis is slower and may produce different evaluations. Mate scores are represented as large evaluation values for broad classification. Engine labels should be treated as training guidance, not an authoritative tournament report.
+
+## Limitations
+
+- No automatic brilliant-move / sacrifice classification or Chess.com-specific performance score.
+- Opening recognition is a lightweight first-move-pattern classifier, not a complete ECO opening database.
+- Public username imports are limited to recent games (latest Chess.com archive or up to 20 Lichess games); private games are not available.
+- No cloud backup or cross-device account sync.
+- This repository contains an installable web app, not a signed native Android APK. Native packaging and release signing remain separate work.
+- Lite Stockfish is weaker than the full 94 MB build, but avoids cross-origin isolation requirements and is more practical on phones.
 
 ## Privacy
 
-PGNs and saved-game data remain in local browser storage. Analysis runs in the browser. No Chess.com or Lichess account is connected by this release.
+Imported PGNs and saved games remain in local browser storage. Public game retrieval sends the entered username to the selected provider's public API. No account password or private token is requested.
 
 ## Licensing
 
-Stockfish is GPL-3.0. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). GlassMentor is independent and is not affiliated with Stockfish, Chess.com, or Lichess.
+Stockfish.js 19.0.2 is GPL-3.0. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). GlassMentor is independent and is not affiliated with Stockfish, Chess.com, or Lichess.
