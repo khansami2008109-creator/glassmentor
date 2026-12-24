@@ -5,6 +5,7 @@ GlassMentor is a mobile-first chess review and training app with a liquid-glass 
 ## Features
 
 - Interactive legal chessboard powered by chess.js, with board flip and move navigation.
+- Play against Stockfish locally as White or Black, with selectable engine search depth, undo, resignation, position analysis, and PGN export.
 - PGN import, local game saving, PGN export, and review history.
 - **Stockfish 19 Lite single-threaded WebAssembly engine** running in a browser worker.
 - MultiPV top-three candidate moves and engine position evaluation.
