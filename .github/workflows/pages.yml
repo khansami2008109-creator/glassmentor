@@ -23,6 +23,14 @@ jobs:
           curl --fail --location --retry 3 --output engine/stockfish-19-lite-single.wasm https://github.com/nmrugg/stockfish.js/releases/download/v19.0.2/stockfish-19-lite-single.wasm
           test -s engine/stockfish-19-lite-single.js
           test -s engine/stockfish-19-lite-single.wasm
+          node - <<'NODE'
+          const fs = require('fs');
+          const js = fs.readFileSync('engine/stockfish-19-lite-single.js');
+          const wasm = fs.readFileSync('engine/stockfish-19-lite-single.wasm');
+          if (js.length < 100_000) throw new Error('Stockfish JavaScript asset is unexpectedly small');
+          if (wasm.length < 100_000 || wasm.subarray(0, 4).toString('hex') !== '0061736d') throw new Error('Stockfish WASM asset is missing or invalid');
+          console.log(`Verified Stockfish assets: JS ${js.length} bytes, WASM ${wasm.length} bytes`);
+          NODE
       - uses: actions/upload-pages-artifact@v4
         with:
           path: .
