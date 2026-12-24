@@ -1,0 +1,28 @@
+name: GlassMentor checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Validate application files
+        run: |
+          node - <<'NODE'
+          const fs=require('fs');
+          const html=fs.readFileSync('index.html','utf8');
+          for(const feature of ['GlassMentor','loadPgn','speechSynthesis','localStorage','serviceWorker','practiceStart','saveGame']) if(!html.includes(feature)) throw new Error('Missing '+feature);
+          if(!html.includes('</html>')) throw new Error('HTML document incomplete');
+          JSON.parse(fs.readFileSync('manifest.webmanifest','utf8'));
+          for(const file of ['index.html','manifest.webmanifest','sw.js','icon.svg']) if(!fs.existsSync(file)) throw new Error('Missing '+file);
+          console.log('GlassMentor app and manifest checks passed');
+          NODE
