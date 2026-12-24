@@ -15,14 +15,22 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Validate application files
+      - name: Validate app files and inline JavaScript
         run: |
           node - <<'NODE'
-          const fs=require('fs');
-          const html=fs.readFileSync('index.html','utf8');
-          for(const feature of ['GlassMentor','loadPgn','speechSynthesis','localStorage','serviceWorker','practiceStart','saveGame']) if(!html.includes(feature)) throw new Error('Missing '+feature);
-          if(!html.includes('</html>')) throw new Error('HTML document incomplete');
-          JSON.parse(fs.readFileSync('manifest.webmanifest','utf8'));
-          for(const file of ['index.html','manifest.webmanifest','sw.js','icon.svg']) if(!fs.existsSync(file)) throw new Error('Missing '+file);
-          console.log('GlassMentor app and manifest checks passed');
+          const fs = require('fs');
+          const html = fs.readFileSync('index.html', 'utf8');
+          const required = ['GlassMentor','loadPgn','speechSynthesis','localStorage','serviceWorker','practiceStart','saveGame','analyzeWholeGame','syncPublicGames','classifyLoss'];
+          for (const feature of required) if (!html.includes(feature)) throw new Error('Missing app feature: ' + feature);
+          if (!html.includes('</html>')) throw new Error('HTML document incomplete');
+          const scripts = [...html.matchAll(/<script(?:\\s[^>]*)?>([\\s\\S]*?)<\\/script>/gi)].map(m => m[1]).filter(s => s.trim());
+          if (!scripts.length) throw new Error('No inline app script found');
+          for (const [i, script] of scripts.entries()) {
+            try { new Function(script); } catch (e) { throw new Error('Inline script ' + (i+1) + ' syntax error: ' + e.message); }
+          }
+          new Function(fs.readFileSync('stockfish-worker.js', 'utf8'));
+          new Function(fs.readFileSync('sw.js', 'utf8'));
+          JSON.parse(fs.readFileSync('manifest.webmanifest', 'utf8'));
+          for (const file of ['index.html','manifest.webmanifest','sw.js','stockfish-worker.js','icon.svg','THIRD_PARTY_NOTICES.md']) if (!fs.existsSync(file)) throw new Error('Missing ' + file);
+          console.log('GlassMentor app, scripts, worker, service worker and manifest passed.');
           NODE
