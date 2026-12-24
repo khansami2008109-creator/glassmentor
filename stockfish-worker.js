@@ -1,11 +1,14 @@
-/* GlassMentor Stockfish 19 Lite single-threaded worker.
- * Engine files are served by jsDelivr from the official stockfish npm package.
- * Stockfish is GPL-3.0; see THIRD_PARTY_NOTICES.md.
- */
-const ENGINE_BASE = 'https://cdn.jsdelivr.net/npm/stockfish@19.0.2/bin/';
+/* Self-hosted Stockfish worker. The Pages build downloads the matching official JS/WASM pair. */
+const ENGINE_SCRIPT = './engine/stockfish-19-lite-single.js';
+const ENGINE_WASM_DIR = new URL('./engine/', self.location.href).href;
 self.Module = {
-  locateFile: function(path) {
-    return ENGINE_BASE + path;
+  locateFile(path) {
+    return ENGINE_WASM_DIR + path;
   }
 };
-importScripts(ENGINE_BASE + 'stockfish-19-lite-single.js');
+try {
+  importScripts(ENGINE_SCRIPT);
+} catch (error) {
+  self.postMessage('info string Stockfish script load failed: ' + (error && error.message || error));
+  throw error;
+}
