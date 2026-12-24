@@ -1,4 +1,4 @@
-const CACHE='glassmentor-shell-v7';
+const CACHE='glassmentor-shell-v8';
 const CORE=[
   './','./index.html','./manifest.webmanifest','./icon.svg',
   './engine/stockfish-19-lite-single.js',
