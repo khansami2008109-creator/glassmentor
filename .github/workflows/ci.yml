@@ -23,7 +23,7 @@ jobs:
           const required = ['GlassMentor','loadPgn','speechSynthesis','localStorage','serviceWorker','practiceStart','saveGame','analyzeWholeGame','syncPublicGames','classifyLoss'];
           for (const feature of required) if (!html.includes(feature)) throw new Error('Missing app feature: ' + feature);
           if (!html.includes('</html>')) throw new Error('HTML document incomplete');
-          const scripts = [...html.matchAll(/<script(?:\\s[^>]*)?>([\\s\\S]*?)<\\/script>/gi)].map(m => m[1]).filter(s => s.trim());
+          const scripts = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)].map(m => m[1]).filter(s => s.trim());
           if (!scripts.length) throw new Error('No inline app script found');
           for (const [i, script] of scripts.entries()) {
             try { new Function(script); } catch (e) { throw new Error('Inline script ' + (i+1) + ' syntax error: ' + e.message); }
