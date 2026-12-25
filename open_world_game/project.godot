@@ -1,0 +1,16 @@
+; Godot 4 project — Stage 1
+config_version=5
+
+[application]
+config/name="OpenWorld3D"
+run/main_scene="res://scenes/main.tscn"
+
+[display]
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/stretch/mode="canvas_items"
+
+[rendering]
+renderer/rendering_method="mobile"
+renderer/rendering_method.mobile="mobile"
+environment/defaults/default_clear_color=Color(0.43, 0.67, 0.86, 1)
