@@ -134,25 +134,31 @@ func _make_mobile_ui() -> void:
     joystick.offset_right = 150
     joystick.offset_bottom = 150
     layer.add_child(joystick)
-    var jump := TouchScreenButton.new()
-    jump.name = "JumpButton"
-    jump.action = "jump"
-    var circle := CircleShape2D.new()
-    circle.radius = 43
-    jump.shape = circle
-    jump.position = Vector2(1150, 600)
-    layer.add_child(jump)
-    var run := TouchScreenButton.new()
-    run.name = "RunButton"
-    run.action = "run"
-    var run_circle := CircleShape2D.new()
-    run_circle.radius = 35
-    run.shape = run_circle
-    run.position = Vector2(1045, 650)
-    layer.add_child(run)
+    _make_action_button(layer, "JUMP", "jump", Vector2(1130, 565), Vector2(110, 72))
+    _make_action_button(layer, "RUN", "run", Vector2(1005, 635), Vector2(100, 64))
     var hint := Label.new()
     hint.text = "MOVE  •  DRAG RIGHT SIDE TO LOOK"
     hint.position = Vector2(18, 16)
     hint.add_theme_font_size_override("font_size", 18)
     hint.add_theme_color_override("font_color", Color.WHITE)
     layer.add_child(hint)
+
+func _make_action_button(layer: CanvasLayer, caption: String, action: String, pos: Vector2, button_size: Vector2) -> void:
+    var button := Button.new()
+    button.text = caption
+    button.position = pos
+    button.size = button_size
+    button.add_theme_font_size_override("font_size", 20)
+    button.add_theme_color_override("font_color", Color.WHITE)
+    button.add_theme_color_override("font_hover_color", Color.WHITE)
+    var style := StyleBoxFlat.new()
+    style.bg_color = Color(0.08, 0.13, 0.22, 0.82)
+    style.border_color = Color(0.78, 0.86, 1.0, 0.9)
+    style.set_border_width_all(2)
+    style.set_corner_radius_all(18)
+    button.add_theme_stylebox_override("normal", style)
+    button.add_theme_stylebox_override("hover", style)
+    button.add_theme_stylebox_override("pressed", style)
+    button.button_down.connect(func(): Input.action_press(action))
+    button.button_up.connect(func(): Input.action_release(action))
+    layer.add_child(button)
